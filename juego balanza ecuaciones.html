@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecuaciones con balanza</title>
+<style>
+:root{--u:min(1vw,1.6vh);--ink:#1b2a41}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;place-items:center;background:#f4f6f9;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#st{width:calc(var(--u)*100);height:calc(var(--u)*56);display:flex;flex-direction:column;gap:var(--u)}
+#bar{height:calc(var(--u)*7);display:flex;align-items:center;gap:calc(var(--u)*2);font-size:calc(var(--u)*2.2)}
+#lv button{width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);margin-right:calc(var(--u)*.8);border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);font:bold calc(var(--u)*2.6) Georgia,serif}
+#lv .on{background:var(--ink);color:#fff}
+#ds{flex:1;font:calc(var(--u)*2.6) Georgia,serif}
+#bal{position:relative;height:calc(var(--u)*27)}
+#bm{position:absolute;left:calc(var(--u)*15);width:calc(var(--u)*70);top:calc(var(--u)*6);height:calc(var(--u)*1.2);background:var(--ink);border-radius:var(--u);transition:transform .6s;z-index:1}
+#fu{position:absolute;left:calc(var(--u)*47);top:calc(var(--u)*6.6);border-left:calc(var(--u)*3) solid transparent;border-right:calc(var(--u)*3) solid transparent;border-bottom:calc(var(--u)*9) solid #8794a6}
+.pan{position:absolute;top:calc(var(--u)*12.6);width:calc(var(--u)*30);height:calc(var(--u)*10);display:flex;align-items:center;justify-content:center;border:calc(var(--u)*.5) solid;border-radius:var(--u) var(--u) calc(var(--u)*6) calc(var(--u)*6);font:bold calc(var(--u)*4.6) Georgia,serif;transition:transform .6s}
+.pan::before{content:"";position:absolute;bottom:100%;left:50%;width:calc(var(--u)*.4);height:calc(var(--u)*6);background:#8794a6}
+#pa{left:0;background:#dbe7fb;border-color:#3b6fd4;color:#17376e}
+#pb{left:calc(var(--u)*70);background:#fde9c9;border-color:#d98a1d;color:#6d4208}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-size:.8em}
+.fr i{font-style:normal;padding:0 .2em}
+.fr i:first-child{border-bottom:.08em solid currentColor}
+#fb{height:calc(var(--u)*5);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*2.4);font-weight:600}
+#fb.g{color:#17734f}
+#fb.r{color:#d62839}
+#o{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.6)}
+#o button{font-size:calc(var(--u)*2.5);font-weight:700;background:#fff;color:var(--ink);border:calc(var(--u)*.35) solid var(--ink);border-radius:calc(var(--u)*1.2);padding:0 calc(var(--u)*1.5)}
+#o button:active{transform:scale(.97)}
+#o .good{background:#2a9d6f;border-color:#2a9d6f;color:#fff}
+#o .bad{background:#d62839;border-color:#d62839;color:#fff;opacity:.45}
+#o .nx{grid-column:span 2;background:var(--ink);color:#fff}
+</style>
+</head>
+<body>
+<div id="st">
+<div id="bar"><div id="lv"></div><span id="ds"></span><span id="sc"></span></div>
+<div id="bal"><div id="fu"></div><div id="bm"></div><div class="pan" id="pa"></div><div class="pan" id="pb"></div></div>
+<div id="fb"></div>
+<div id="o"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),
+NZ=(a,b)=>{let n;do n=R(a,b);while(!n);return n},
+F=n=>n<0?"−"+(-n):""+n,
+T=a=>a==1?"x":a==-1?"−x":F(a)+"x",
+L=(a,b)=>(a?T(a):"")+(b?(a?(b<0?" − ":" + ")+Math.abs(b):F(b)):"")||"0",
+AD=n=>({k:n<0?"sum":"res",n:""+Math.abs(n)}),
+DV=n=>({k:"div",n:F(n)}),MU=n=>({k:"mul",n:F(n)}),
+SG=b=>(b<0?"−":"+")+" "+Math.abs(b),
+H=s=>s.replace(/\{(.+?)\|(.+?)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>'),
+ev=(s,x)=>Math.round(Function("return "+s.replace(/−/g,"-").replace(/\{(.+?)\|(.+?)\}/g,"(($1)/($2))").replace(/(\d)(x|\()/g,"$1*$2").replace(/x/g,"("+x+")"))()*1e6)/1e6;
+const G=[
+()=>{const a=R(1,9);if(R(0,1)){const s=R(2,14);return{e:[L(1,a)+" = "+(s+a),"x = "+s],o:[AD(a)],s}}const b=R(1,10);return{e:[L(1,-a)+" = "+b,"x = "+(a+b)],o:[AD(-a)],s:a+b}},
+()=>{const a=R(2,9),s=R(2,12);return{e:[T(a)+" = "+a*s,"x = "+s],o:[DV(a)],s}},
+()=>{const a=R(2,9),b=NZ(-12,12),s=R(1,10);return{e:[L(a,b)+" = "+F(a*s+b),T(a)+" = "+a*s,"x = "+s],o:[AD(b),DV(a)],s}},
+()=>{let a,c,b,s,d;do{a=R(3,9);c=R(2,a-1);b=NZ(-10,10);s=R(-6,10);d=(a-c)*s+b}while(!d);
+ const k=a-c,e=[L(a,b)+" = "+L(c,d),L(k,b)+" = "+F(d)],o=[{k:"res",n:T(c)},AD(b)];
+ if(k>1){e.push(T(k)+" = "+F(k*s));o.push(DV(k))}e.push("x = "+F(s));return{e,o,s}},
+()=>{const a=R(2,6);let b,s;do{b=NZ(-8,8);s=R(1,10)}while(s+b==0);
+ return{e:[a+"(x "+SG(b)+") = "+F(a*(s+b)),L(a,a*b)+" = "+F(a*(s+b)),T(a)+" = "+F(a*s),"x = "+s],o:[{k:"dist",a,b},AD(a*b),DV(a)],s}},
+()=>{const a=R(2,6),b=NZ(-9,9);if(R(0,1)){const k=R(1,8);return{e:["{x|"+a+"} "+SG(b)+" = "+F(k+b),"{x|"+a+"} = "+k,"x = "+a*k],o:[AD(b),MU(a)],s:a*k}}
+ const c=R(1,8),s=a*c-b;return{e:["{"+L(1,b)+"|"+a+"} = "+c,L(1,b)+" = "+a*c,"x = "+F(s)],o:[MU(a),AD(b)],s}}
+];
+const D=["x + a = b","ax = b","ax + b = c","x en los dos lados","Con paréntesis","Con fracciones"];
+const TX=o=>({sum:"Sumar "+o.n+" a los dos lados",res:"Restar "+o.n+" a los dos lados",mul:"Multiplicar por "+o.n+" los dos lados",div:"Dividir entre "+o.n+" los dos lados"})[o.k];
+const OP={sum:"res",res:"sum",mul:"div",div:"mul"};
+function opts(o){
+ if(o.k=="dist"){const a=o.a,b=o.b;return[
+  {t:"Repartir el "+a+" (distributiva) → "+L(a,a*b),ok:1},
+  {t:"Multiplicar el "+a+" solo por x → "+L(a,b),m:"El "+a+" multiplica a todos los términos del paréntesis."},
+  {t:"Quitar el paréntesis sin multiplicar → "+L(1,b),m:"No basta con quitar el paréntesis: hay que multiplicar."},
+  {t:"Repartir el "+a+" cambiando el signo → "+L(a,-a*b),m:"Cuidado con el signo al multiplicar."}]}
+ const t=TX(o);
+ return[{t,ok:1},
+  {t:TX({k:OP[o.k],n:o.n}),m:"Esa es la operación contraria: así no se cancela."},
+  {t:t.replace(/a los dos lados|los dos lados/,"solo en el lado izquierdo"),m:"Lo que haces en un lado hay que hacerlo en el otro: ¡se desequilibra!",tl:(o.k=="res"||o.k=="div")?7:-7},
+  {t:(o.k=="sum"||o.k=="res")?"Dividir entre "+R(2,9)+" los dos lados":"Restar "+o.n+" a los dos lados",m:"Eso no ayuda ahora: piensa qué es lo que estorba junto a la x."}];
+}
+let lvl=1,p,i,miss,lock,tot=0,first=0;
+function tilt(d){const y=$("bm").offsetWidth/2*Math.sin(d*Math.PI/180);
+ $("bm").style.transform="rotate("+d+"deg)";$("pa").style.transform="translateY("+(-y)+"px)";$("pb").style.transform="translateY("+y+"px)";}
+function fb(h,c){$("fb").innerHTML=h;$("fb").className=c||"";}
+function sc(){$("sc").textContent="Resueltas: "+tot+" · A la primera: "+first;}
+function setPans(e){const s=e.split(" = ");$("pa").innerHTML=H(s[0]);$("pb").innerHTML=H(s[1]);}
+function newP(){p=G[lvl-1]();i=0;miss=false;tilt(0);setPans(p.e[0]);build();}
+function build(){
+ lock=false;$("o").innerHTML="";fb("¿Qué haces ahora?");
+ opts(p.o[i]).sort(()=>Math.random()-.5).forEach(x=>{const b=document.createElement("button");b.innerHTML=x.t;b.onclick=()=>pick(b,x);$("o").appendChild(b);});
+}
+function pick(b,x){
+ if(lock)return;
+ if(x.ok){lock=true;b.className="good";i++;setPans(p.e[i]);fb("✔ "+x.t,"g");
+  [...$("o").children].forEach(c=>c.disabled=true);setTimeout(i<p.o.length?build:finish,900);}
+ else{miss=true;b.className="bad";b.disabled=true;fb("✘ "+x.m,"r");
+  if(x.tl){tilt(x.tl);setTimeout(()=>tilt(0),1300);}}
+}
+function finish(){
+ tot++;if(!miss)first++;sc();
+ const e0=p.e[0],s=p.s,lr=e0.split(" = ").map(t=>ev(t,s));
+ fb("✔ x = "+F(s)+" · Comprobación: "+H(e0.replace(/x/g,"("+F(s)+")"))+" → "+F(lr[0])+" = "+F(lr[1]),"g");
+ $("o").innerHTML="";const b=document.createElement("button");b.className="nx";b.textContent="Siguiente ecuación";b.onclick=newP;$("o").appendChild(b);
+}
+function setLv(n){
+ lvl=n;tot=first=0;
+ document.querySelectorAll("#lv button").forEach((b,k)=>b.classList.toggle("on",k==n-1));
+ $("ds").textContent="Nivel "+n+" · "+D[n-1];sc();newP();
+}
+D.forEach((d,k)=>{const b=document.createElement("button");b.textContent=k+1;b.title=d;b.onclick=()=>setLv(k+1);$("lv").appendChild(b);});
+setLv(1);
+</script>
+</body>
+</html>
